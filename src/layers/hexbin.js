@@ -170,11 +170,8 @@ export default Kapsule({
     }
 
     function updateObj(obj, d) {
-      const margin = Math.max(0, Math.min(1, +marginAccessor(d)));
-      const topCurvatureResolution = state.hexTopCurvatureResolution;
-
-      // update surfaceRadius per vertex, in place if the attribute already exists
       const setSurfaceRadius = alt => {
+        // update surfaceRadius per vertex, in place if the attribute already exists
         const vertexSurfaceRadius = GLOBE_RADIUS / (alt + 1);
         const nVertices = obj.geometry.getAttribute('position').count;
         const attr = obj.geometry.getAttribute('surfaceRadius');
@@ -187,6 +184,9 @@ export default Kapsule({
         }
       };
 
+      const margin = Math.max(0, Math.min(1, +marginAccessor(d)));
+      const topCurvatureResolution = state.hexTopCurvatureResolution;
+
       // regenerate geometry only if its shape has changed
       if (obj.__hexMargin !== margin || obj.geometry.parameters?.curvatureResolution !== topCurvatureResolution) {
         // compute new geojson with relative margin
@@ -196,7 +196,7 @@ export default Kapsule({
           ? obj.__hexGeoJson
           : obj.__hexGeoJson.map(([elng, elat]) => [[elng, clng], [elat, clat]].map(([st, end]) => relNum(st, end, margin)));
 
-        obj.geometry && obj.geometry.dispose();
+        obj.geometry?.dispose();
         obj.geometry = new ConicPolygonGeometry(
           [geoJson],
           0,
@@ -206,8 +206,8 @@ export default Kapsule({
           true,
           topCurvatureResolution
         );
-        obj.__hexMargin = margin;
 
+        obj.__hexMargin = margin;
         obj.__currentTargetD && setSurfaceRadius(obj.__currentTargetD.alt); // new geometry has no surfaceRadius yet
       }
 
